@@ -5,6 +5,7 @@ ktor:
     modules:
       - com.ekenahmetfaruk.DatabaseKt.configureDatabase
       - com.ekenahmetfaruk.SerializationKt.configureSerialization
+      - com.ekenahmetfaruk.StatusPagesKt.configureStatusPages
       - com.ekenahmetfaruk.SecurityKt.configureSecurity
       - com.ekenahmetfaruk.RoutingKt.configureRouting
 
