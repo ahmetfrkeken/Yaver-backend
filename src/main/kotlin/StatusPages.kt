@@ -17,6 +17,11 @@ import io.ktor.server.response.respond
  */
 fun Application.configureStatusPages() {
     install(StatusPages) {
+        // Kendi doğrulama kurallarımız (validationError)
+        exception<ValidationException> { call, cause ->
+            call.respond(HttpStatusCode.BadRequest, ErrorResponse(cause.message ?: "Geçersiz istek"))
+        }
+
         // Bozuk JSON, eksik alan, yanlış tip
         exception<BadRequestException> { call, _ ->
             call.respond(HttpStatusCode.BadRequest, ErrorResponse("Geçersiz istek"))

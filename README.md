@@ -6,6 +6,8 @@ The Flutter client lives in a separate repo: [`yaver-flutter`](https://github.co
 ## Features
 - User registration and login (BCrypt password hashing, JWT authentication)
 - Per-user task CRUD (users can only access their own tasks)
+- Rich tasks: note, due date, priority (`LOW` / `NORMAL` / `HIGH`), category and tags
+- Categories with a name and colour; tags are free text, created and cleaned up automatically
 - PostgreSQL persistence with Exposed, schema migrations with Flyway
 - Consistent error responses: every error is `{"error": "..."}`
 - Integration tests against a throwaway PostgreSQL (Testcontainers)
@@ -17,7 +19,8 @@ Kotlin, Ktor, Exposed, PostgreSQL, Flyway, Docker, JWT, Testcontainers
 ```
 src/main/kotlin/
 ├── auth/           # AuthRoutes, AuthModels, UserRepository (Users table)
-├── tasks/          # TaskRoutes, TaskModels, TaskRepository (Tasks table)
+├── tasks/          # TaskRoutes, TaskModels, TaskRepository, TagRepository
+├── categories/     # CategoryRoutes, CategoryModels, CategoryRepository
 ├── Database.kt     # Flyway migrate + Exposed connection
 ├── Security.kt     # JWT config and auth
 ├── StatusPages.kt  # unhandled errors -> {"error": "..."}
@@ -55,10 +58,28 @@ The defaults are for local development only. In production, set:
 | GET | /auth/me | Yes | Current user |
 | GET | /tasks | Yes | List my tasks |
 | POST | /tasks | Yes | Create a task (201) |
+| PUT | /tasks/{id} | Yes | Replace a task's details (omitted fields are cleared, `done` is kept) |
 | PATCH | /tasks/{id} | Yes | Update a task's title and/or done |
 | DELETE | /tasks/{id} | Yes | Delete a task |
+| GET | /categories | Yes | List my categories |
+| POST | /categories | Yes | Create a category (201, 409 if the name exists) |
+| PUT | /categories/{id} | Yes | Rename / recolour a category |
+| DELETE | /categories/{id} | Yes | Delete a category (its tasks become uncategorized) |
+
+Task body for `POST` / `PUT`:
+```json
+{
+  "title": "Write the report",
+  "note": "Before Monday's meeting",
+  "dueDate": "2026-12-03",
+  "priority": "HIGH",
+  "categoryId": 1,
+  "tags": ["work", "urgent"]
+}
+```
+Only `title` is required. Tags are matched case-insensitively; a tag no task uses anymore is deleted.
 
 ## Roadmap
-- [ ] Richer tasks: due date, priority, note
+- [x] Richer tasks: due date, priority, note, categories, tags
 - [ ] AI assistant (natural language to task actions via tool use)
 - [ ] Deployment

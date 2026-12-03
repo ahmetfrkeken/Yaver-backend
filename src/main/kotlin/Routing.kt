@@ -2,6 +2,9 @@ package com.ekenahmetfaruk
 
 import com.ekenahmetfaruk.auth.UserRepository
 import com.ekenahmetfaruk.auth.authRoutes
+import com.ekenahmetfaruk.categories.CategoryRepository
+import com.ekenahmetfaruk.categories.categoryRoutes
+import com.ekenahmetfaruk.tasks.TagRepository
 import com.ekenahmetfaruk.tasks.TaskRepository
 import com.ekenahmetfaruk.tasks.taskRoutes
 import io.ktor.server.application.Application
@@ -13,7 +16,8 @@ import io.ktor.server.routing.routing
 fun Application.configureRouting() {
     val jwtConfig = loadJwtConfig()
     val userRepository = UserRepository()
-    val taskRepository = TaskRepository()
+    val categoryRepository = CategoryRepository()
+    val taskRepository = TaskRepository(TagRepository())
 
     routing {
         get("/health") {
@@ -23,7 +27,8 @@ fun Application.configureRouting() {
         authRoutes(jwtConfig, userRepository)
 
         authenticate("auth-jwt") {
-            taskRoutes(taskRepository)
+            taskRoutes(taskRepository, categoryRepository)
+            categoryRoutes(categoryRepository)
         }
     }
 }

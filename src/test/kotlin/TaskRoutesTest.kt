@@ -45,7 +45,8 @@ class TaskRoutesTest {
             setBody("""{"done":true}""")
         }
         assertEquals(HttpStatusCode.OK, patched.status)
-        assertEquals(task.copy(done = true), json.decodeFromString<Task>(patched.bodyAsText()))
+        val patchedTask = json.decodeFromString<Task>(patched.bodyAsText())
+        assertEquals(task.copy(done = true, updatedAt = patchedTask.updatedAt), patchedTask)
 
         // Sil
         assertEquals(HttpStatusCode.OK, client.delete("/tasks/${task.id}") { bearerAuth(token) }.status)

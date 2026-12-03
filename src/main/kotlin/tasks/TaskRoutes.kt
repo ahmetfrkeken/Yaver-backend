@@ -1,7 +1,9 @@
 package com.ekenahmetfaruk.tasks
 
 import com.ekenahmetfaruk.ErrorResponse
+import com.ekenahmetfaruk.categories.CategoryRepository
 import com.ekenahmetfaruk.userId
+import com.ekenahmetfaruk.validationError
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -10,26 +12,48 @@ import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
+import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 
 /** authenticate("auth-jwt") bloğunun içinde çağrılmalı. */
-fun Route.taskRoutes(taskRepository: TaskRepository) {
+fun Route.taskRoutes(taskRepository: TaskRepository, categoryRepository: CategoryRepository) {
+
+    /** Doğrular ve kategorinin bu kullanıcıya ait olduğunu kontrol eder. */
+    fun TaskInput.validateFor(userId: Int): ValidTaskInput {
+        val valid = validate()
+        if (valid.categoryId != null && !categoryRepository.exists(userId, valid.categoryId)) {
+            validationError("Kategori bulunamadı")
+        }
+        return valid
+    }
+
     route("/tasks") {
         get {
             call.respond(taskRepository.findAll(call.userId()))
         }
 
         post {
-            val request = call.receive<NewTask>()
+            val userId = call.userId()
+            val input = call.receive<TaskInput>().validateFor(userId)
+            call.respond(HttpStatusCode.Created, taskRepository.create(userId, input))
+        }
 
-            val error = titleError(request.title)
-            if (error != null) {
-                call.respond(HttpStatusCode.BadRequest, ErrorResponse(error))
-                return@post
+        put("/{id}") {
+            val userId = call.userId()
+            val taskId = call.parameters["id"]?.toIntOrNull()
+            if (taskId == null) {
+                call.respond(HttpStatusCode.BadRequest, ErrorResponse("Geçersiz görev numarası"))
+                return@put
             }
 
-            val task = taskRepository.create(call.userId(), request.title.trim())
-            call.respond(HttpStatusCode.Created, task)
+            val input = call.receive<TaskInput>().validateFor(userId)
+            val updated = taskRepository.replace(userId, taskId, input)
+
+            if (updated == null) {
+                call.respond(HttpStatusCode.NotFound, ErrorResponse("Görev bulunamadı"))
+            } else {
+                call.respond(updated)
+            }
         }
 
         patch("/{id}") {
@@ -45,16 +69,10 @@ fun Route.taskRoutes(taskRepository: TaskRepository) {
                 return@patch
             }
 
-            val titleError = request.title?.let { titleError(it) }
-            if (titleError != null) {
-                call.respond(HttpStatusCode.BadRequest, ErrorResponse(titleError))
-                return@patch
-            }
-
             val updated = taskRepository.update(
                 userId = call.userId(),
                 taskId = taskId,
-                title = request.title?.trim(),
+                title = request.title?.let { validateTitle(it) },
                 done = request.done,
             )
 
