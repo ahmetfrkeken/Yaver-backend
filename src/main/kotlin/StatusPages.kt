@@ -1,5 +1,6 @@
 package com.ekenahmetfaruk
 
+import com.ekenahmetfaruk.assistant.AssistantUnavailableException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -20,6 +21,19 @@ fun Application.configureStatusPages() {
         // Kendi doğrulama kurallarımız (validationError)
         exception<ValidationException> { call, cause ->
             call.respond(HttpStatusCode.BadRequest, ErrorResponse(cause.message ?: "Geçersiz istek"))
+        }
+
+        exception<NotFoundException> { call, cause ->
+            call.respond(HttpStatusCode.NotFound, ErrorResponse(cause.message ?: "Bulunamadı"))
+        }
+
+        exception<ConflictException> { call, cause ->
+            call.respond(HttpStatusCode.Conflict, ErrorResponse(cause.message ?: "İstek mevcut durumla çelişiyor"))
+        }
+
+        // Gemini'ye ulaşılamadı, kota doldu veya anahtar ayarlı değil
+        exception<AssistantUnavailableException> { call, cause ->
+            call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse(cause.message ?: "Asistan şu an kullanılamıyor"))
         }
 
         // Bozuk JSON, eksik alan, yanlış tip

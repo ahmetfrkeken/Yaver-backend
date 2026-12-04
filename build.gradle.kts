@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.flyway.postgresql)
 
     implementation(libs.bcrypt)
+    implementation(libs.google.genai)
 
     implementation(ktorLibs.server.auth)
     implementation(ktorLibs.server.auth.jwt)

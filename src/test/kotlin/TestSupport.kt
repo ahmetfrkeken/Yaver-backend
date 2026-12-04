@@ -1,5 +1,8 @@
 package com.ekenahmetfaruk
 
+import com.ekenahmetfaruk.assistant.AssistantModel
+import com.ekenahmetfaruk.assistant.AssistantModelKey
+import com.ekenahmetfaruk.assistant.AssistantUnavailableException
 import com.ekenahmetfaruk.auth.LoginResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.request.bearerAuth
@@ -28,8 +31,19 @@ object TestDatabase {
     }
 }
 
-/** Gerçek application.yaml + test veritabanı ile uygulamayı ayağa kaldırır. */
-fun yaverTestApplication(block: suspend ApplicationTestBuilder.() -> Unit) = testApplication {
+/** Testlerde varsayılan model: hiçbir zaman gerçek Gemini'ye istek atılmaz. */
+private val unavailableModel = AssistantModel { _, _, _, _ ->
+    throw AssistantUnavailableException("Testte model yok")
+}
+
+/**
+ * Gerçek application.yaml + test veritabanı ile uygulamayı ayağa kaldırır.
+ * [assistant] verilirse asistan uçları bu sahte modeli kullanır.
+ */
+fun yaverTestApplication(
+    assistant: AssistantModel = unavailableModel,
+    block: suspend ApplicationTestBuilder.() -> Unit,
+) = testApplication {
     val db = TestDatabase.container
     environment {
         config = ApplicationConfig("application.yaml").mergeWith(
@@ -40,6 +54,8 @@ fun yaverTestApplication(block: suspend ApplicationTestBuilder.() -> Unit) = tes
             )
         )
     }
+    // Makinede GEMINI_API_KEY olsa bile testler sahte modeli kullanır
+    application { attributes.put(AssistantModelKey, assistant) }
     block()
 }
 

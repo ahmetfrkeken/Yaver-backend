@@ -7,6 +7,7 @@ ktor:
       - com.ekenahmetfaruk.SerializationKt.configureSerialization
       - com.ekenahmetfaruk.StatusPagesKt.configureStatusPages
       - com.ekenahmetfaruk.SecurityKt.configureSecurity
+      - com.ekenahmetfaruk.assistant.AssistantKt.configureAssistant
       - com.ekenahmetfaruk.RoutingKt.configureRouting
 
 database:
@@ -19,3 +20,8 @@ jwt:
   issuer: "yaver-backend"
   audience: "yaver-app"
   realm: "Yaver"
+# Anahtar burada değil, GEMINI_API_KEY ortam değişkeninden okunur (bkz. Assistant.kt)
+# Varsayılan: deneme döneminde ücretsiz katmanda hızlı ve kotası rahat olan model.
+# Asıl hedef model gemini-4-hydrogen; geçmek için burayı değiştir veya GEMINI_MODEL ortam değişkenini ver.
+gemini:
+  model: "$GEMINI_MODEL:gemini-3.5-flash-lite"

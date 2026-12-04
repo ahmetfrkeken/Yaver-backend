@@ -1,5 +1,7 @@
 package com.ekenahmetfaruk
 
+import com.ekenahmetfaruk.assistant.ConversationRepository
+import com.ekenahmetfaruk.assistant.assistantRoutes
 import com.ekenahmetfaruk.auth.UserRepository
 import com.ekenahmetfaruk.auth.authRoutes
 import com.ekenahmetfaruk.categories.CategoryRepository
@@ -18,6 +20,7 @@ fun Application.configureRouting() {
     val userRepository = UserRepository()
     val categoryRepository = CategoryRepository()
     val taskRepository = TaskRepository(TagRepository())
+    val conversationRepository = ConversationRepository()
 
     routing {
         get("/health") {
@@ -29,6 +32,7 @@ fun Application.configureRouting() {
         authenticate("auth-jwt") {
             taskRoutes(taskRepository, categoryRepository)
             categoryRoutes(categoryRepository)
+            assistantRoutes(conversationRepository, taskRepository, categoryRepository)
         }
     }
 }
