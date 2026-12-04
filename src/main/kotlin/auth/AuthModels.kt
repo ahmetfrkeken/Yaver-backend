@@ -13,3 +13,7 @@ data class UserResponse(val id: Int, val email: String)
 
 @Serializable
 data class LoginResponse(val token: String, val user: UserResponse)
+
+/** Hesap silme onayı: kullanıcı şifresini tekrar girer. */
+@Serializable
+data class DeleteAccountRequest(val password: String)

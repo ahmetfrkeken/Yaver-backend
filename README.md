@@ -66,6 +66,7 @@ Note: on the Gemini free tier, Google may use the content you send to improve it
 | POST | /auth/register | No | Create an account (201) |
 | POST | /auth/login | No | Log in, returns a JWT |
 | GET | /auth/me | Yes | Current user |
+| POST | /auth/delete-account | Yes | Permanently delete the account and all its data; body `{"password"}` (204, `403` if the password is wrong) |
 | GET | /tasks | Yes | List my tasks |
 | POST | /tasks | Yes | Create a task (201) |
 | PUT | /tasks/{id} | Yes | Replace a task's details (omitted fields are cleared, `done` is kept) |

@@ -3,6 +3,7 @@ package com.ekenahmetfaruk.auth
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -33,6 +34,25 @@ class UserRepository {
             .where { Users.id eq id }
             .map { UserResponse(it[Users.id], it[Users.email]) }
             .singleOrNull()
+    }
+
+    fun findRecordById(id: Int): UserRecord? = transaction {
+        Users.selectAll()
+            .where { Users.id eq id }
+            .map { it.toUserRecord() }
+            .singleOrNull()
+    }
+
+    fun exists(id: Int): Boolean = transaction {
+        Users.selectAll().where { Users.id eq id }.limit(1).any()
+    }
+
+    /**
+     * Kullanıcıyı ve tüm verisini siler. Görevler, kategoriler, etiketler ve sohbetler
+     * veritabanında ON DELETE CASCADE ile birlikte gider (V3, V4, V5 migration'ları).
+     */
+    fun delete(id: Int): Boolean = transaction {
+        Users.deleteWhere { Users.id eq id } > 0
     }
 
     fun create(email: String, passwordHash: String): UserResponse = transaction {

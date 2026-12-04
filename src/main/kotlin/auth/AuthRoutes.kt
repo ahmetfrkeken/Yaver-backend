@@ -59,6 +59,28 @@ fun Route.authRoutes(jwtConfig: JwtConfig, userRepository: UserRepository) {
         }
 
         authenticate("auth-jwt") {
+            /**
+             * Hesabı ve tüm verisini kalıcı olarak siler. Şifre tekrar istenir.
+             * Yanlış şifre 403 döner (401 değil): uygulama token'lı istekte 401 görünce oturumu kapatıyor.
+             */
+            post("/delete-account") {
+                val request = call.receive<DeleteAccountRequest>()
+                val user = userRepository.findRecordById(call.userId())
+                if (user == null) {
+                    call.respond(HttpStatusCode.NotFound, ErrorResponse("Kullanıcı bulunamadı"))
+                    return@post
+                }
+
+                val passwordOk = BCrypt.verifyer().verify(request.password.toCharArray(), user.passwordHash).verified
+                if (!passwordOk) {
+                    call.respond(HttpStatusCode.Forbidden, ErrorResponse("Şifre yanlış"))
+                    return@post
+                }
+
+                userRepository.delete(user.id)
+                call.respond(HttpStatusCode.NoContent)
+            }
+
             get("/me") {
                 val me = userRepository.findById(call.userId())
 

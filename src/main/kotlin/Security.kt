@@ -2,6 +2,7 @@ package com.ekenahmetfaruk
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
+import com.ekenahmetfaruk.auth.UserRepository
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
@@ -47,13 +48,16 @@ fun Application.loadJwtConfig(): JwtConfig {
 
 fun Application.configureSecurity() {
     val jwtConfig = loadJwtConfig()
+    val userRepository = UserRepository()
 
     install(Authentication) {
         jwt("auth-jwt") {
             realm = jwtConfig.realm
             verifier(jwtConfig.verifier)
+            // Token imzası geçerli olsa da kullanıcı silinmiş olabilir (hesap silme): o zaman 401
             validate { credential ->
-                if (credential.payload.getClaim("userId").asInt() != null) {
+                val userId = credential.payload.getClaim("userId").asInt()
+                if (userId != null && userRepository.exists(userId)) {
                     JWTPrincipal(credential.payload)
                 } else null
             }
