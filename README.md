@@ -5,6 +5,8 @@ The Flutter client lives in a separate repo: [`yaver-flutter`](https://github.co
 
 ## Features
 - User registration and login (BCrypt password hashing, JWT authentication)
+- Persistent sessions: short-lived access tokens (15 min) plus rotating refresh tokens (30 days, stored hashed);
+  reusing an old refresh token signs the user out on every device
 - Per-user task CRUD (users can only access their own tasks)
 - Rich tasks: note, due date, priority (`LOW` / `NORMAL` / `HIGH`), category and tags
 - Categories with a name and colour; tags are free text, created and cleaned up automatically
@@ -51,6 +53,7 @@ Never edit a migration that has already run. Add a new file instead, e.g.
 The defaults are for local development only. In production, set:
 - `JWT_SECRET`: secret used to sign tokens
 - `DB_PASSWORD`: database password
+- `JWT_ACCESS_TOKEN_MINUTES` / `JWT_REFRESH_TOKEN_DAYS` (optional): token lifetimes, default 15 minutes and 30 days
 
 AI assistant:
 - `GEMINI_API_KEY`: Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
@@ -64,7 +67,9 @@ Note: on the Gemini free tier, Google may use the content you send to improve it
 |---|---|---|---|
 | GET | /health | No | Health check |
 | POST | /auth/register | No | Create an account (201) |
-| POST | /auth/login | No | Log in, returns a JWT |
+| POST | /auth/login | No | Log in, returns `{"token", "refreshToken", "user"}` |
+| POST | /auth/refresh | No | Body `{"refreshToken"}`; returns a new `{"token", "refreshToken"}`, the old refresh token stops working (`401` if invalid, expired or already used) |
+| POST | /auth/logout | No | Body `{"refreshToken"}`; ends the session on this device (204) |
 | GET | /auth/me | Yes | Current user |
 | POST | /auth/delete-account | Yes | Permanently delete the account and all its data; body `{"password"}` (204, `403` if the password is wrong) |
 | GET | /tasks | Yes | List my tasks |

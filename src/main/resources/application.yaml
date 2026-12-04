@@ -20,6 +20,10 @@ jwt:
   issuer: "yaver-backend"
   audience: "yaver-app"
   realm: "Yaver"
+  # Kısa ömürlü access token (her istekte gider) + uzun ömürlü refresh token (sadece yenilemede gider).
+  # Refresh token her kullanımda yenilenir; 30 gün hiç açılmayan cihazda oturum kapanır.
+  accessTokenMinutes: "$JWT_ACCESS_TOKEN_MINUTES:15"
+  refreshTokenDays: "$JWT_REFRESH_TOKEN_DAYS:30"
 # Anahtar burada değil, GEMINI_API_KEY ortam değişkeninden okunur (bkz. Assistant.kt)
 # Varsayılan: deneme döneminde ücretsiz katmanda hızlı ve kotası rahat olan model.
 # Asıl hedef model gemini-4-hydrogen; geçmek için burayı değiştir veya GEMINI_MODEL ortam değişkenini ver.

@@ -12,13 +12,17 @@ import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.jwt.jwt
 import io.ktor.server.auth.principal
 import io.ktor.server.response.respond
+import java.time.Duration
+import java.time.Instant
 import java.util.Date
 
 class JwtConfig(
     secret: String,
     val issuer: String,
     val audience: String,
-    val realm: String
+    val realm: String,
+    val accessTokenTtl: Duration,
+    val refreshTokenTtl: Duration,
 ) {
     private val algorithm = Algorithm.HMAC256(secret)
 
@@ -31,7 +35,7 @@ class JwtConfig(
         .withIssuer(issuer)
         .withAudience(audience)
         .withClaim("userId", userId)
-        .withExpiresAt(Date(System.currentTimeMillis() + 3600 * 24 * 1000))
+        .withExpiresAt(Date.from(Instant.now().plus(accessTokenTtl)))
         .sign(algorithm)
 }
 
@@ -42,7 +46,9 @@ fun Application.loadJwtConfig(): JwtConfig {
         secret = config.property("jwt.secret").getString(),
         issuer = config.property("jwt.issuer").getString(),
         audience = config.property("jwt.audience").getString(),
-        realm = config.property("jwt.realm").getString()
+        realm = config.property("jwt.realm").getString(),
+        accessTokenTtl = Duration.ofMinutes(config.property("jwt.accessTokenMinutes").getString().toLong()),
+        refreshTokenTtl = Duration.ofDays(config.property("jwt.refreshTokenDays").getString().toLong()),
     )
 }
 

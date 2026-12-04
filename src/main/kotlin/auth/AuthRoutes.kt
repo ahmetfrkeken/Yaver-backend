@@ -16,7 +16,11 @@ import io.ktor.server.routing.route
 private const val MIN_PASSWORD_LENGTH = 8
 private const val BCRYPT_COST = 12
 
-fun Route.authRoutes(jwtConfig: JwtConfig, userRepository: UserRepository) {
+fun Route.authRoutes(
+    jwtConfig: JwtConfig,
+    userRepository: UserRepository,
+    refreshTokenRepository: RefreshTokenRepository,
+) {
     route("/auth") {
         post("/register") {
             val request = call.receive<RegisterRequest>()
@@ -55,7 +59,35 @@ fun Route.authRoutes(jwtConfig: JwtConfig, userRepository: UserRepository) {
             }
 
             val token = jwtConfig.createToken(found.id)
-            call.respond(LoginResponse(token, UserResponse(found.id, found.email)))
+            val refreshToken = refreshTokenRepository.issue(found.id)
+            call.respond(LoginResponse(token, refreshToken, UserResponse(found.id, found.email)))
+        }
+
+        /**
+         * Access token'ın süresi dolunca uygulama buradan yeni çift alır. Token'sız çağrılır.
+         * Geçersiz, süresi dolmuş veya daha önce kullanılmış refresh token 401 döner; o zaman tekrar giriş gerekir.
+         */
+        post("/refresh") {
+            val request = call.receive<RefreshRequest>()
+            when (val result = refreshTokenRepository.rotate(request.refreshToken)) {
+                is RotateResult.Success -> call.respond(
+                    TokenResponse(jwtConfig.createToken(result.userId), result.refreshToken)
+                )
+                RotateResult.Invalid, RotateResult.Reused -> call.respond(
+                    HttpStatusCode.Unauthorized,
+                    ErrorResponse("Oturumun süresi doldu, tekrar giriş yap")
+                )
+            }
+        }
+
+        /**
+         * Bu cihazdan çıkış: refresh token'ı siler. Access token'ın süresi dolmuş olsa da çalışsın diye token'sız.
+         * Bilinmeyen token için de 204 döner (çıkış zaten gerçekleşmiş sayılır).
+         */
+        post("/logout") {
+            val request = call.receive<RefreshRequest>()
+            refreshTokenRepository.delete(request.refreshToken)
+            call.respond(HttpStatusCode.NoContent)
         }
 
         authenticate("auth-jwt") {

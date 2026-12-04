@@ -2,6 +2,7 @@ package com.ekenahmetfaruk
 
 import com.ekenahmetfaruk.assistant.ConversationRepository
 import com.ekenahmetfaruk.assistant.assistantRoutes
+import com.ekenahmetfaruk.auth.RefreshTokenRepository
 import com.ekenahmetfaruk.auth.UserRepository
 import com.ekenahmetfaruk.auth.authRoutes
 import com.ekenahmetfaruk.categories.CategoryRepository
@@ -18,6 +19,7 @@ import io.ktor.server.routing.routing
 fun Application.configureRouting() {
     val jwtConfig = loadJwtConfig()
     val userRepository = UserRepository()
+    val refreshTokenRepository = RefreshTokenRepository(jwtConfig.refreshTokenTtl)
     val categoryRepository = CategoryRepository()
     val taskRepository = TaskRepository(TagRepository())
     val conversationRepository = ConversationRepository()
@@ -27,7 +29,7 @@ fun Application.configureRouting() {
             call.respondText("Yaver'in burada sapasağlam")
         }
 
-        authRoutes(jwtConfig, userRepository)
+        authRoutes(jwtConfig, userRepository, refreshTokenRepository)
 
         authenticate("auth-jwt") {
             taskRoutes(taskRepository, categoryRepository)
