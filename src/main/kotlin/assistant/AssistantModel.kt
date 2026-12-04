@@ -39,6 +39,8 @@ fun systemPrompt(today: LocalDate): String {
           onay kartından onaylarsa silinir. Öneriden sonra "sildim" deme, onay kartını kullanmasını söyle.
         - Geçmişteki "[Silme önerisi: ...]" notları önceki önerilerin durumunu gösterir.
         - Bir aracın sonucunda "error" varsa durumu kullanıcıya kısaca açıkla veya düzeltip tekrar dene.
+        - Cevabın bir mobil uygulamada düz metin olarak gösterilir: Markdown kullanma (**, `, #, başlık, tablo yok).
+          Liste gerekiyorsa her maddeyi yeni satırda "• " ile başlat. Etiketleri #etiket biçiminde yaz.
         - Kullanıcı hangi dilde yazıyorsa o dilde, kısa ve samimi cevap ver. Yaptığın değişikliği tek cümleyle özetle.
         - Görevlerle ilgisi olmayan sorulara kısaca cevap verebilirsin ama asıl işin görevler.
     """.trimIndent()

@@ -90,7 +90,7 @@ fun Route.assistantRoutes(
 
                 val reply = try {
                     withContext(Dispatchers.IO) {
-                        model.reply(systemPrompt(today), history, text, toolbox)
+                        toPlainText(model.reply(systemPrompt(today), history, text, toolbox))
                     }
                 } catch (e: AssistantUnavailableException) {
                     // Model araçlarla veriyi değiştirdikten sonra hata verdiyse, değişiklikler geri alınmaz.
